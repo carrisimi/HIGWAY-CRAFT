@@ -3,6 +3,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -94,8 +95,19 @@ export async function testFirestoreConnection(): Promise<boolean> {
 
 export async function signInWithGoogle() {
   googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
-  const cred = await signInWithPopup(auth, googleAuthProvider);
-  return cred.user;
+  try {
+    const cred = await signInWithPopup(auth, googleAuthProvider);
+    return cred.user;
+  } catch (error) {
+    const code = typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code || '')
+      : '';
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      await signInWithRedirect(auth, googleAuthProvider);
+      return null;
+    }
+    throw error;
+  }
 }
 
 export async function signOutGoogle() {
