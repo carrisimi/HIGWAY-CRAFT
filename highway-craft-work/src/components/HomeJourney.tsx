@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpenCheck, CarFront, CheckCircle2, Eye, Gauge, MapPin, Mic, ShieldCheck, Sparkles, Target, Zap } from 'lucide-react';
 
-type Section = 'theory' | 'hazard' | 'smtm' | 'maps' | 'ai' | 'practical';
+type Section = 'academy' | 'theory' | 'hazard' | 'smtm' | 'maps' | 'ai' | 'practical';
 interface Props {
   progress: { theoryBestPercent: number | null; theoryPassed: boolean; hazardBestScore: number | null; hazardMaxScore: number; practicalPasses: number; practicalRuns: number };
   scenarios: { id: string; title: string; subtitle: string }[];
@@ -16,10 +16,11 @@ export function HomeJourney({ progress, scenarios, onNavigate, onLaunch, signedI
   const completed = [progress?.theoryPassed === true, hazard !== null, passes > 0].filter(Boolean).length;
   const next: Section = theory === null || !progress?.theoryPassed ? 'theory' : hazard === null || hazard < hazardMax * .7 ? 'hazard' : passes === 0 ? 'practical' : 'smtm';
   const modules = [
-    { key: 'theory' as const, title: 'Theory lab', desc: 'Highway Code, signs and mock exams', score: theory === null ? 'Ready when you are' : `${Math.round(theory)}% personal best`, icon: BookOpenCheck, tone: 'cyan', n: '01' },
-    { key: 'hazard' as const, title: 'Hazard radar', desc: 'Interactive 3D developing hazards', score: hazard === null ? '10 original 3D scenes' : `${hazard}/${hazardMax} best score`, icon: Eye, tone: 'amber', n: '02' },
-    { key: 'practical' as const, title: '3D road test', desc: 'Manoeuvres, junctions and control', score: `${passes} passes · ${runs} drives`, icon: CarFront, tone: 'mint', n: '03' },
-    { key: 'smtm' as const, title: 'Vehicle clinic', desc: 'Show Me / Tell Me safety checks', score: 'Explore the interactive car', icon: ShieldCheck, tone: 'violet', n: '04' },
+    { key: 'academy' as const, title: 'Driving Academy', desc: 'Learn the rules with guided lessons and interactive road diagrams', score: 'Start with the foundations', icon: BookOpenCheck, tone: 'cyan', n: '01' },
+    { key: 'theory' as const, title: 'Theory practice', desc: 'Topic questions, revision and mock exams', score: theory === null ? 'Ready when you are' : `${Math.round(theory)}% personal best`, icon: BookOpenCheck, tone: 'violet', n: '02' },
+    { key: 'hazard' as const, title: 'Hazard radar', desc: 'Interactive 3D developing hazards', score: hazard === null ? '10 original 3D scenes' : `${hazard}/${hazardMax} best score`, icon: Eye, tone: 'amber', n: '03' },
+    { key: 'practical' as const, title: '3D road test', desc: 'Manoeuvres, junctions and control', score: `${passes} passes · ${runs} drives`, icon: CarFront, tone: 'mint', n: '04' },
+    { key: 'smtm' as const, title: 'Vehicle clinic', desc: 'Show Me / Tell Me safety checks', score: 'Explore the interactive car', icon: ShieldCheck, tone: 'violet', n: '05' },
   ];
   const routeList = Array.isArray(scenarios) ? scenarios.slice(0, 5) : [];
   return <div className="hc-dashboard mx-auto max-w-[1440px] space-y-10 px-4 py-7 sm:px-7 lg:px-10">
