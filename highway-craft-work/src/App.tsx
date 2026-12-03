@@ -32,6 +32,36 @@ interface ProgressState {
 
 const STORAGE_KEY = 'highway_craft_uk_progress_v1';
 
+function getGoogleSignInErrorMessage(error: unknown): string {
+  const code = typeof error === 'object' && error !== null && 'code' in error
+    ? String((error as { code?: unknown }).code || '')
+    : '';
+  switch (code) {
+    case 'auth/unauthorized-domain':
+      return 'This website is not authorised for Google sign-in. In Firebase Console, open Authentication → Settings → Authorized domains and add highway-craft-uk.vercel.app. Use the main website address, not a temporary preview link.';
+    case 'auth/operation-not-allowed':
+      return 'Google sign-in is disabled for this Firebase project. Enable the Google provider in Firebase Console → Authentication → Sign-in method.';
+    case 'auth/invalid-api-key':
+    case 'auth/api-key-not-valid':
+      return 'The Firebase web API key is invalid. Check the Firebase app configuration used by this website.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google sign-in popup. Allow popups for this website and try again.';
+    case 'auth/popup-closed-by-user':
+      return 'The Google sign-in window was closed before sign-in finished. Try again and complete the Google prompt.';
+    case 'auth/cancelled-popup-request':
+      return 'A second sign-in window interrupted the first. Wait a moment, then try once more.';
+    case 'auth/network-request-failed':
+      return 'Google sign-in could not reach Firebase. Check your internet connection, disable strict tracking or script blockers for this site, and retry.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using a different sign-in method. Sign in using the method originally linked to the account.';
+    default: {
+      const detail = error instanceof Error ? error.message : String(error ?? 'Unknown error');
+      return code ? `Google sign-in failed (${code}): ${detail}` : `Google sign-in failed: ${detail}`;
+    }
+  }
+}
+
+
 export default function App() {
   const [section, setSection] = useState<ActiveSection>(() => {
     if (typeof window !== 'undefined') {
@@ -46,6 +76,7 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [signInPending, setSignInPending] = useState(false);
 
   useEffect(() => {
     const onQuotaExceeded = () => setMapsQuotaExceeded(true);
@@ -123,6 +154,9 @@ export default function App() {
     void Promise.all([import('./lib/firebase'), import('firebase/auth')]).then(
       ([firebase, authSdk]) => {
         if (cancelled) return;
+        void authSdk.getRedirectResult(firebase.auth).catch((err: unknown) => {
+          if (!cancelled) setAuthError(getGoogleSignInErrorMessage(err));
+        });
         void firebase.testFirestoreConnection();
         unsubscribe = authSdk.onAuthStateChanged(firebase.auth, async (nextUser) => {
           setUser(nextUser);
@@ -205,12 +239,26 @@ export default function App() {
   );
 
   const handleGoogleSignIn = async () => {
+    if (signInPending) return;
     setAuthError(null);
+    setSignInPending(true);
     try {
       const firebase = await import('./lib/firebase');
       await firebase.signInWithGoogle();
-    } catch {
-      setAuthError('Sign-in was cancelled or blocked by popup settings.');
+    } catch (err) {
+      setAuthError(getGoogleSignInErrorMessage(err));
+    } finally {
+      setSignInPending(false);
+    }
+  };
+
+  const handleGoogleSignOut = async () => {
+    setAuthError(null);
+    try {
+      const firebase = await import('./lib/firebase');
+      await firebase.signOutGoogle();
+    } catch (err) {
+      setAuthError(getGoogleSignInErrorMessage(err));
     }
   };
 
@@ -325,7 +373,7 @@ export default function App() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => void import('./lib/firebase').then((firebase) => firebase.signOutGoogle())}
+                    onClick={() => void handleGoogleSignOut()}
                     aria-label="Sign out"
                     title="Sign out"
                     className="text-slate-500 hover:text-slate-900 transition-colors"
@@ -337,10 +385,12 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => void handleGoogleSignIn()}
+                  disabled={signInPending}
+                  aria-busy={signInPending}
                   className="hc-signin-button px-3 py-2 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <LogIn className="w-3.5 h-3.5 text-[#0B4F8A]" />
-                  Sign in
+                  {signInPending ? 'Connecting…' : 'Sign in with Google'}
                 </button>
               ))}
 
@@ -383,7 +433,7 @@ export default function App() {
       </header>
 
       {authError && (
-        <div className="bg-rose-50 border-b border-rose-200 text-rose-800 px-6 py-2 text-xs text-center">
+        <div role="alert" className="bg-rose-50 border-b border-rose-200 text-rose-800 px-6 py-2 text-xs text-center">
           {authError}
         </div>
       )}
