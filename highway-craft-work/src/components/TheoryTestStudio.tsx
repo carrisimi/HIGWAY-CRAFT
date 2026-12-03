@@ -74,13 +74,45 @@ export function TheoryTestStudio({ onRecordScore }: TheoryTestStudioProps) {
   const [secondsLeft, setSecondsLeft] = useState(0);
 
   const [analytics, setAnalytics] = useState<TheoryAnalyticsState>(() => {
+    const empty: TheoryAnalyticsState = { mastery: {}, missedIds: [], history: [] };
     try {
       const raw = localStorage.getItem(THEORY_PROGRESS_STORAGE);
-      if (raw) return JSON.parse(raw) as TheoryAnalyticsState;
+      if (!raw) return empty;
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      const saved = parsed as Record<string, unknown>;
+      const mastery: CategoryMasteryMap = {};
+      if (saved.mastery && typeof saved.mastery === 'object' && !Array.isArray(saved.mastery)) {
+        for (const [category, value] of Object.entries(saved.mastery)) {
+          if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+          const item = value as Record<string, unknown>;
+          const attempted = item.attempted;
+          const correct = item.correct;
+          if (
+            typeof attempted === 'number' && Number.isFinite(attempted) && attempted >= 0 &&
+            typeof correct === 'number' && Number.isFinite(correct) && correct >= 0 && correct <= attempted
+          ) mastery[category] = { attempted, correct };
+        }
+      }
+      const missedIds = Array.isArray(saved.missedIds)
+        ? saved.missedIds.filter((id): id is string => typeof id === 'string').slice(0, 1000)
+        : [];
+      const history = Array.isArray(saved.history)
+        ? saved.history.filter((entry): entry is TheoryHistoryEntry => {
+            if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
+            const item = entry as Record<string, unknown>;
+            return typeof item.id === 'string' && typeof item.dateIso === 'string' &&
+              typeof item.topic === 'string' && typeof item.correct === 'number' &&
+              Number.isFinite(item.correct) && typeof item.total === 'number' &&
+              Number.isFinite(item.total) && typeof item.percentage === 'number' &&
+              Number.isFinite(item.percentage) && typeof item.passed === 'boolean';
+          }).slice(-100)
+        : [];
+      return { mastery, missedIds, history };
     } catch {
-      // ignore storage errors
+      // Recover gracefully from malformed or unavailable browser storage.
+      return empty;
     }
-    return { mastery: {}, missedIds: [], history: [] };
   });
 
   useEffect(() => {
