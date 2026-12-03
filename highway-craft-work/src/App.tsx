@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { PRACTICAL_SCENARIOS, type PracticalScenarioId } from './data/practicalScenarios';
 
+const TheoryAcademy = lazy(() => import('./components/TheoryAcademy').then((m) => ({ default: m.TheoryAcademy })));
 const TheoryTestStudio = lazy(() => import('./components/TheoryTestStudio').then((m) => ({ default: m.TheoryTestStudio })));
 const HazardPerceptionStudio = lazy(() => import('./components/HazardPerceptionStudio').then((m) => ({ default: m.HazardPerceptionStudio })));
 const ShowMeTellMeStudio = lazy(() => import('./components/ShowMeTellMeStudio').then((m) => ({ default: m.ShowMeTellMeStudio })));
@@ -18,7 +19,7 @@ const PracticalSimulator3D = lazy(() => import('./components/PracticalSimulator3
 import { UkRoadSign } from './components/UkRoadSign';
 import type { ManoeuvreScoreBreakdown } from './logic/practicalEngine';
 
-type ActiveSection = 'overview' | 'theory' | 'hazard' | 'smtm' | 'maps' | 'ai' | 'practical';
+type ActiveSection = 'overview' | 'academy' | 'theory' | 'hazard' | 'smtm' | 'maps' | 'ai' | 'practical';
 
 interface ProgressState {
   theoryBestPercent: number | null;
@@ -289,7 +290,8 @@ export default function App() {
             {(
               [
                 ['overview', 'Overview'],
-                ['theory', 'Theory Test'],
+                ['academy', 'Driving Academy'],
+                ['theory', 'Practice Tests'],
                 ['hazard', 'Hazard Clips'],
                 ['smtm', 'Vehicle Checks'],
                 ['maps', 'UK Maps'],
@@ -357,8 +359,9 @@ export default function App() {
         <div className="hc-mobile-nav lg:hidden px-4 py-2 flex items-center gap-2.5 overflow-x-auto text-xs font-medium">
           {(
             [
-              ['overview', 'Overview'],
-              ['theory', 'Theory'],
+              ['overview', 'Home'],
+              ['academy', 'Learn'],
+              ['theory', 'Tests'],
               ['hazard', 'Hazards'],
               ['smtm', 'Checks'],
               ['maps', 'UK Maps'],
@@ -397,6 +400,7 @@ export default function App() {
         )}
 
         <Suspense fallback={<div className="mx-auto max-w-7xl px-6 py-16 text-center text-sm font-medium text-slate-500">Loading learning module…</div>}>
+        {section === 'academy' && <TheoryAcademy onStartPractice={() => setSection('theory')} />}
         {section === 'theory' && (
           <TheoryTestStudio
             onRecordScore={(percent, passed, correctCount, totalQuestions, topic) => {
