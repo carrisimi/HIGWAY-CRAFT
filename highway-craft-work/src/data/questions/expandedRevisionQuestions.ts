@@ -2930,7 +2930,7 @@ export const EXPANDED_REVISION_QUESTIONS: TheoryQuestion[] = [
     ],
     "correctIndex": 0,
     "explanation": "Use the slip road to build speed and merge safely; traffic on the motorway has priority.",
-    "highwayCodeRef": "Highway Code Rule Joining"
+    "highwayCodeRef": "Highway Code Rule 259"
   },
   {
     "id": "uk-q465",
@@ -2944,7 +2944,7 @@ export const EXPANDED_REVISION_QUESTIONS: TheoryQuestion[] = [
     ],
     "correctIndex": 3,
     "explanation": "Use the slip road to build speed and merge safely; traffic on the motorway has priority.",
-    "highwayCodeRef": "Highway Code Rule Joining"
+    "highwayCodeRef": "Highway Code Rule 259"
   },
   {
     "id": "uk-q466",
@@ -2958,7 +2958,7 @@ export const EXPANDED_REVISION_QUESTIONS: TheoryQuestion[] = [
     ],
     "correctIndex": 2,
     "explanation": "Use the slip road to build speed and merge safely; traffic on the motorway has priority.",
-    "highwayCodeRef": "Highway Code Rule Joining"
+    "highwayCodeRef": "Highway Code Rule 259"
   },
   {
     "id": "uk-q467",
@@ -2972,7 +2972,7 @@ export const EXPANDED_REVISION_QUESTIONS: TheoryQuestion[] = [
     ],
     "correctIndex": 1,
     "explanation": "Use the slip road to build speed and merge safely; traffic on the motorway has priority.",
-    "highwayCodeRef": "Highway Code Rule Joining"
+    "highwayCodeRef": "Highway Code Rule 259"
   },
   {
     "id": "uk-q468",
