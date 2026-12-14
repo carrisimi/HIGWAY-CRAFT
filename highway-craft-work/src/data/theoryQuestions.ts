@@ -2,6 +2,7 @@ import type { TheoryQuestion } from '../logic/theoryEngine';
 import { SIGNS_AND_RULES_QUESTIONS } from './questions/signsAndRulesQuestions';
 import { VEHICLE_AND_MARGINS_QUESTIONS } from './questions/vehicleAndMarginsQuestions';
 import { USERS_AND_HAZARDS_QUESTIONS } from './questions/usersAndHazardsQuestions';
+import { ADVANCED_SCENARIO_QUESTIONS } from './questions/advancedScenarioQuestions';
 
 const CORE_THEORY_QUESTIONS: TheoryQuestion[] = [
   // 1. Road & Traffic Signs
@@ -757,6 +758,7 @@ export const THEORY_QUESTIONS: TheoryQuestion[] = [
   ...SIGNS_AND_RULES_QUESTIONS,
   ...VEHICLE_AND_MARGINS_QUESTIONS,
   ...USERS_AND_HAZARDS_QUESTIONS,
+  ...ADVANCED_SCENARIO_QUESTIONS,
 ];
 
 export type CarPartId =
