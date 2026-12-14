@@ -75,7 +75,7 @@ export const ADVANCED_SCENARIO_QUESTIONS: TheoryQuestion[] = [
     options: ['Accelerate to pass the van quickly', 'Move closer to the van to improve your view', 'Reduce speed and be ready for pedestrians or cyclists to emerge', 'Sound the horn before reaching the van'],
     correctIndex: 2,
     explanation: 'Restricted visibility means a hazard may be hidden. Slow down and be prepared to stop if someone emerges.',
-    highwayCodeRef: 'Highway Code Rules eg 146 and 152',
+    highwayCodeRef: 'Highway Code Rules 152 and 205',
   },
   {
     id: 'uk-q225', category: 'Attitude',
@@ -235,7 +235,7 @@ export const ADVANCED_SCENARIO_QUESTIONS: TheoryQuestion[] = [
     options: ['Brake sharply while turning', 'Reduce speed smoothly and be alert for slippery conditions or farm vehicles', 'Drive over it at the same speed', 'Move to the opposite side without checking'],
     correctIndex: 1,
     explanation: 'Mud can reduce tyre grip and may conceal other hazards. Slow down early and avoid sudden steering or braking.',
-    highwayCodeRef: 'Highway Code Rules 126 and  countryside',
+    highwayCodeRef: 'Highway Code Rules 126 and 232',
   },
   {
     id: 'uk-q245', category: 'Rules of the Road',
