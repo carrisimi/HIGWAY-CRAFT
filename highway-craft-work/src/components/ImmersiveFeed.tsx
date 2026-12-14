@@ -313,7 +313,21 @@ function AnswerPanel({
 }
 
 function QuestionStream() {
-  const { deck, visibleCount, loadMore } = useEndlessDeck(THEORY_QUESTIONS, 8);
+  // Randomise answer positions independently of question order. Keep the correct
+  // answer attached to its option text so grading and feedback remain accurate.
+  const randomizedQuestions = useMemo(
+    () =>
+      THEORY_QUESTIONS.map((question) => {
+        const options = shuffle(question.options);
+        return {
+          ...question,
+          options: options as TheoryQuestion['options'],
+          correctIndex: options.indexOf(question.options[question.correctIndex]),
+        };
+      }),
+    []
+  );
+  const { deck, visibleCount, loadMore } = useEndlessDeck(randomizedQuestions, 8);
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
