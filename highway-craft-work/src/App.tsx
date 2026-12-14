@@ -1,13 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { HomeJourney } from './components/HomeJourney';
 import type { User } from 'firebase/auth';
-import {
-  Car,
-  CheckCircle2,
-  LogIn,
-  LogOut,
-} from 'lucide-react';
+import { BookOpen, Bot, Car, CircleHelp, ClipboardCheck, Eye, Home, LogIn, LogOut, MapPin, MoreHorizontal, Settings2, TrafficCone, GraduationCap } from 'lucide-react';
 import { PRACTICAL_SCENARIOS, type PracticalScenarioId } from './data/practicalScenarios';
+import { ImmersiveFeed, type AppSection } from './components/ImmersiveFeed';
 
 const TheoryAcademy = lazy(() => import('./components/TheoryAcademy').then((m) => ({ default: m.TheoryAcademy })));
 const TheoryTestStudio = lazy(() => import('./components/TheoryTestStudio').then((m) => ({ default: m.TheoryTestStudio })));
@@ -19,7 +14,7 @@ const PracticalSimulator3D = lazy(() => import('./components/PracticalSimulator3
 import { UkRoadSign } from './components/UkRoadSign';
 import type { ManoeuvreScoreBreakdown } from './logic/practicalEngine';
 
-type ActiveSection = 'overview' | 'academy' | 'theory' | 'hazard' | 'smtm' | 'maps' | 'ai' | 'practical';
+type ActiveSection = AppSection;
 
 interface ProgressState {
   theoryBestPercent: number | null;
@@ -72,6 +67,7 @@ export default function App() {
   });
 
   const [practicalScenario, setPracticalScenario] = useState<PracticalScenarioId>('mock-route');
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -301,228 +297,160 @@ export default function App() {
     );
   }
 
+  const feedMode = section === 'questions' ? 'questions' : section === 'infinite-theory' ? 'theory' : 'home';
+  const isFeed = section === 'overview' || section === 'questions' || section === 'infinite-theory';
+  const goTo = (next: ActiveSection) => {
+    setToolsOpen(false);
+    setSection(next);
+  };
+
   return (
-    <div className="hc-app-shell min-h-screen flex flex-col text-[#0F172A]">
-      {mapsQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
-        </div>
-      )}
-
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="hc-app-header sticky top-0 z-30">
-        <div className="hc-header-inner mx-auto max-w-[1440px] px-4 sm:px-7 lg:px-10">
-          <a
-            href="#overview"
-            onClick={(e) => {
-              e.preventDefault();
-              setSection('overview');
-            }}
-            className="hc-brand whitespace-nowrap shrink-0"
-          >
-            Highway Craft UK
-          </a>
-
-          <nav aria-label="Primary sections" className="hc-main-nav hidden lg:flex items-center gap-1 text-sm font-medium">
-            {(
-              [
-                ['overview', 'Overview'],
-                ['academy', 'Driving Academy'],
-                ['theory', 'Practice Tests'],
-                ['hazard', 'Hazard Clips'],
-                ['smtm', 'Vehicle Checks'],
-                ['maps', 'UK Maps'],
-                ['ai', 'AI & Live Voice'],
-              ] as const
-            ).map(([key, label]) => {
-              const active = section === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setSection(key)}
-                  className={`hc-nav-button whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'border-[#58cc02] text-[#46a302] font-extrabold'
-                      : 'border-transparent text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2.5 shrink-0">
-            {!authLoading &&
-              (user ? (
-                <div className="hc-account-pill flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-800 max-w-[110px] truncate">
-                    {user.displayName || user.email || 'Learner'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleGoogleSignOut()}
-                    aria-label="Sign out"
-                    title="Sign out"
-                    className="text-slate-500 hover:text-slate-900 transition-colors"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void handleGoogleSignIn()}
-                  disabled={signInPending}
-                  aria-busy={signInPending}
-                  className="hc-signin-button px-3 py-2 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                >
-                  <LogIn className="w-3.5 h-3.5 text-[#0B4F8A]" />
-                  {signInPending ? 'Connecting…' : 'Sign in with Google'}
-                </button>
-              ))}
-
-            <button
-              type="button"
-              data-start="true"
-              onClick={() => launchPractical('mock-route')}
-              className="hc-launch-button px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
-            >
-              Launch 3D Drive
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile / tablet navigation row */}
-        <div className="hc-mobile-nav lg:hidden px-4 py-2 flex items-center gap-2.5 overflow-x-auto text-xs font-medium">
-          {(
-            [
-              ['overview', 'Home'],
-              ['academy', 'Learn'],
-              ['theory', 'Tests'],
-              ['hazard', 'Hazards'],
-              ['smtm', 'Checks'],
-              ['maps', 'UK Maps'],
-              ['ai', 'AI Voice'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setSection(key)}
-              className={`hc-mobile-nav-button px-3 py-1.5 whitespace-nowrap shrink-0 ${
-                section === key ? 'is-active' : ''
-              }`}
-            >
-              {label}
+    <div className="hc-app-frame">
+      <header className="hc-app-topbar">
+        <button type="button" className="hc-app-brand" onClick={() => goTo('overview')} aria-label="Highway Craft home">
+          <span className="hc-app-mark">HC</span>
+          <span className="hc-app-brand-copy"><strong>HIGHWAY CRAFT</strong><small>UK DRIVER LEARNING</small></span>
+        </button>
+        <div className="hc-app-topbar-centre"><span className="hc-topbar-status-dot" /> THE ROAD TO READY STARTS HERE</div>
+        <div className="hc-app-account">
+          {!authLoading && (user ? (
+            <>
+              <span className="hc-app-user">{user.displayName || user.email || 'Learner'}</span>
+              <button type="button" className="hc-app-account-button" onClick={() => void handleGoogleSignOut()} aria-label="Sign out"><LogOut size={16} /></button>
+            </>
+          ) : (
+            <button type="button" className="hc-app-signin" onClick={() => void handleGoogleSignIn()} disabled={signInPending}>
+              <LogIn size={15} /> {signInPending ? 'Connecting…' : 'Sign in'}
             </button>
           ))}
+          {authLoading && <span className="hc-app-user">Checking account…</span>}
+          <button type="button" className="hc-app-drive-button" onClick={() => launchPractical('mock-route')}><Car size={16} /> <span>3D Drive</span></button>
         </div>
       </header>
 
-      {authError && (
-        <div role="alert" className="bg-rose-50 border-b border-rose-200 text-rose-800 px-6 py-2 text-xs text-center">
-          {authError}
-        </div>
-      )}
+      <aside className="hc-app-rail" aria-label="Main navigation">
+        <div className="hc-rail-caption">YOUR FEED</div>
+        <button type="button" className={section === 'overview' ? 'hc-rail-link is-active' : 'hc-rail-link'} onClick={() => goTo('overview')}><Home size={18} /><span>For you</span></button>
+        <button type="button" className={section === 'questions' ? 'hc-rail-link is-active' : 'hc-rail-link'} onClick={() => goTo('questions')}><CircleHelp size={18} /><span>Questions</span><b>∞</b></button>
+        <button type="button" className={section === 'infinite-theory' ? 'hc-rail-link is-active' : 'hc-rail-link'} onClick={() => goTo('infinite-theory')}><GraduationCap size={18} /><span>Theory Infinite</span><b>NEW</b></button>
+        <div className="hc-rail-divider" />
+        <div className="hc-rail-caption">PRACTISE</div>
+        <button type="button" className={section === 'theory' ? 'hc-rail-link is-active' : 'hc-rail-link'} onClick={() => goTo('theory')}><ClipboardCheck size={18} /><span>Mock test</span></button>
+        <button type="button" className={section === 'hazard' ? 'hc-rail-link is-active' : 'hc-rail-link'} onClick={() => goTo('hazard')}><Eye size={18} /><span>Hazard clips</span></button>
+        <button type="button" className={section === 'academy' ? 'hc-rail-link is-active' : 'hc-rail-link'} onClick={() => goTo('academy')}><BookOpen size={18} /><span>Lesson library</span></button>
+        <div className="hc-rail-divider" />
+        <div className="hc-rail-caption">MORE TOOLS</div>
+        <button type="button" className={section === 'smtm' ? 'hc-rail-link is-active' : 'hc-rail-link'} onClick={() => goTo('smtm')}><TrafficCone size={18} /><span>Vehicle checks</span></button>
+        <button type="button" className={section === 'maps' ? 'hc-rail-link is-active' : 'hc-rail-link'} onClick={() => goTo('maps')}><MapPin size={18} /><span>Test centres</span></button>
+        <button type="button" className={section === 'ai' ? 'hc-rail-link is-active' : 'hc-rail-link'} onClick={() => goTo('ai')}><Bot size={18} /><span>AI instructor</span></button>
+        <button type="button" className="hc-rail-drive" onClick={() => launchPractical('mock-route')}><Car size={18} /><span><strong>Get behind the wheel</strong><small>Launch 3D Drive</small></span></button>
+        <div className="hc-rail-footer"><span className="hc-rail-footer-mark">HC</span><span>Made for UK roads.<br />Built for your next mile.</span></div>
+      </aside>
 
-      <main className="flex-1">
-        {section === 'overview' && (
-          <HomeJourney
+      <main className={isFeed ? 'hc-app-main is-feed' : 'hc-app-main is-tool-page'}>
+        {mapsQuotaExceeded && (
+          <div className="hc-app-alert">Google Maps quota reached. Map features may be temporarily limited.</div>
+        )}
+        {authError && <div role="alert" className="hc-app-alert is-error">{authError}</div>}
+
+        {isFeed && (
+          <ImmersiveFeed
+            mode={feedMode}
             progress={progress}
             signedIn={Boolean(user)}
-            scenarios={PRACTICAL_SCENARIOS}
-            onNavigate={(s) => setSection(s)}
-            onLaunch={(id) => launchPractical(id as PracticalScenarioId)}
+            onNavigate={goTo}
+            onLaunchDrive={() => launchPractical('mock-route')}
           />
         )}
 
-        <Suspense fallback={<div className="mx-auto max-w-7xl px-6 py-16 text-center text-sm font-medium text-slate-500">Loading learning module…</div>}>
-        {section === 'academy' && <TheoryAcademy onStartPractice={() => setSection('theory')} />}
-        {section === 'theory' && (
-          <TheoryTestStudio
-            onRecordScore={(percent, passed, correctCount, totalQuestions, topic) => {
-              const next: ProgressState = {
-                ...progress,
-                theoryBestPercent:
-                  progress.theoryBestPercent === null
-                    ? percent
-                    : Math.max(progress.theoryBestPercent, percent),
-                theoryPassed: progress.theoryPassed || passed,
-              };
-              setProgress(next);
-              void persistAttemptCloud(
-                {
-                  mode: 'theory',
-                  topicOrScenario: topic || 'Theory Practice',
-                  score: correctCount ?? percent,
-                  maxScore: totalQuestions ?? 100,
-                  passed,
-                },
-                next
-              );
-            }}
-          />
+        {!isFeed && (
+          <div className="hc-legacy-tool-wrap">
+            <div className="hc-tool-page-top">
+              <button type="button" onClick={() => goTo('overview')} className="hc-back-to-feed">← Back to your feed</button>
+              <span>HIGHWAY CRAFT / PRACTICE STUDIO</span>
+            </div>
+            <Suspense fallback={<div className="mx-auto max-w-7xl px-6 py-16 text-center text-sm font-medium text-slate-500">Loading learning module…</div>}>
+              {section === 'academy' && <TheoryAcademy onStartPractice={() => goTo('theory')} />}
+              {section === 'theory' && (
+                <TheoryTestStudio
+                  onRecordScore={(percent, passed, correctCount, totalQuestions, topic) => {
+                    const next: ProgressState = {
+                      ...progress,
+                      theoryBestPercent:
+                        progress.theoryBestPercent === null
+                          ? percent
+                          : Math.max(progress.theoryBestPercent, percent),
+                      theoryPassed: progress.theoryPassed || passed,
+                    };
+                    setProgress(next);
+                    void persistAttemptCloud(
+                      {
+                        mode: 'theory',
+                        topicOrScenario: topic || 'Theory Practice',
+                        score: correctCount ?? percent,
+                        maxScore: totalQuestions ?? 100,
+                        passed,
+                      },
+                      next
+                    );
+                  }}
+                />
+              )}
+              {section === 'hazard' && (
+                <HazardPerceptionStudio
+                  onRecordScore={(total, maxScore) => {
+                    const next: ProgressState = {
+                      ...progress,
+                      hazardBestScore:
+                        progress.hazardBestScore === null
+                          ? total
+                          : Math.max(progress.hazardBestScore, total),
+                      hazardMaxScore: maxScore,
+                    };
+                    setProgress(next);
+                    void persistAttemptCloud(
+                      {
+                        mode: 'hazard',
+                        topicOrScenario: 'Hazard Perception Clips',
+                        score: total,
+                        maxScore,
+                        passed: total >= Math.ceil((maxScore * 44) / 75),
+                      },
+                      next
+                    );
+                  }}
+                />
+              )}
+              {section === 'smtm' && <ShowMeTellMeStudio />}
+              {section === 'maps' && <TestCentresMapStudio />}
+              {section === 'ai' && <AiInstructorStudio />}
+            </Suspense>
+          </div>
         )}
-
-        {section === 'hazard' && (
-          <HazardPerceptionStudio
-            onRecordScore={(total, maxScore) => {
-              const next: ProgressState = {
-                ...progress,
-                hazardBestScore:
-                  progress.hazardBestScore === null
-                    ? total
-                    : Math.max(progress.hazardBestScore, total),
-                hazardMaxScore: maxScore,
-              };
-              setProgress(next);
-              void persistAttemptCloud(
-                {
-                  mode: 'hazard',
-                  topicOrScenario: 'Hazard Perception Clips',
-                  score: total,
-                  maxScore,
-                  passed: total >= Math.ceil((maxScore * 44) / 75),
-                },
-                next
-              );
-            }}
-          />
-        )}
-
-        {section === 'smtm' && <ShowMeTellMeStudio />}
-        {section === 'maps' && <TestCentresMapStudio />}
-        {section === 'ai' && <AiInstructorStudio />}
-        </Suspense>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5 px-6 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <Car className="w-4 h-4 text-[#0B4F8A]" />
-            <span>Highway Craft UK · Aligned with The Official Highway Code &amp; DVSA Test Standards</span>
+      <nav className="hc-app-bottom-nav" aria-label="App navigation">
+        <button type="button" className={section === 'overview' ? 'is-active' : ''} onClick={() => goTo('overview')}><Home size={19} /><span>For you</span></button>
+        <button type="button" className={section === 'questions' ? 'is-active' : ''} onClick={() => goTo('questions')}><CircleHelp size={19} /><span>Questions</span></button>
+        <button type="button" className={section === 'infinite-theory' ? 'is-active' : ''} onClick={() => goTo('infinite-theory')}><GraduationCap size={19} /><span>Theory</span></button>
+        <button type="button" className={section === 'hazard' ? 'is-active' : ''} onClick={() => goTo('hazard')}><Eye size={19} /><span>Hazards</span></button>
+        <button type="button" className={toolsOpen ? 'is-active' : ''} onClick={() => setToolsOpen((open) => !open)}><MoreHorizontal size={20} /><span>Tools</span></button>
+      </nav>
+
+      {toolsOpen && (
+        <>
+          <button type="button" className="hc-tools-scrim" aria-label="Close tools" onClick={() => setToolsOpen(false)} />
+          <div className="hc-tools-sheet">
+            <div className="hc-tools-sheet-head"><strong>Your practice studios</strong><button type="button" onClick={() => setToolsOpen(false)}>Close ×</button></div>
+            <button type="button" onClick={() => goTo('theory')}><ClipboardCheck size={18} /><span>Full mock theory test<small>Timed DVSA-style practice</small></span></button>
+            <button type="button" onClick={() => goTo('academy')}><BookOpen size={18} /><span>Lesson library<small>Structured lessons and topics</small></span></button>
+            <button type="button" onClick={() => goTo('smtm')}><TrafficCone size={18} /><span>Vehicle safety checks<small>Show me / tell me practice</small></span></button>
+            <button type="button" onClick={() => goTo('maps')}><MapPin size={18} /><span>Test centres<small>Find a UK test location</small></span></button>
+            <button type="button" onClick={() => goTo('ai')}><Bot size={18} /><span>AI instructor<small>Ask and practise</small></span></button>
+            <button type="button" onClick={() => { setToolsOpen(false); launchPractical('mock-route'); }}><Car size={18} /><span>3D driving simulator<small>Practise behind the wheel</small></span></button>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              Left-hand traffic · RHD UK Controls
-            </span>
-          </div>
-        </div>
-      </footer>
+        </>
+      )}
     </div>
   );
 }
