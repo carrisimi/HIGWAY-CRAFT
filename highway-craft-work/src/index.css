@@ -247,3 +247,6 @@ html{scroll-behavior:smooth;background:var(--hc-paper)}body{margin:0;min-width:3
   .hc-stream-scroll{scroll-behavior:auto}
   .hc-question-card,.hc-theory-card,.hc-load-sentinel{scroll-snap-stop:normal}
 }
+
+/* Give the snap feed a definite viewport track for every individual post. */
+.hc-stream-list,.hc-theory-list{display:grid;height:100%;min-height:100%;grid-auto-rows:100%;gap:0}
