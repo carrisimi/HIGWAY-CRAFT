@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import {
   ArrowDown,
   ArrowRight,
@@ -14,10 +15,7 @@ import {
   GraduationCap,
   Lightbulb,
   Play,
-  Sparkles,
   Target,
-  TrafficCone,
-  Trophy,
   Zap,
 } from 'lucide-react';
 import { THEORY_QUESTIONS } from '../data/theoryQuestions';
@@ -233,8 +231,8 @@ function useEndlessDeck<T>(source: T[], batchSize: number) {
 }
 
 function useNearEnd(
-  rootRef: React.RefObject<HTMLElement | null>,
-  sentinelRef: React.RefObject<HTMLDivElement | null>,
+  rootRef: RefObject<HTMLElement | null>,
+  sentinelRef: RefObject<HTMLDivElement | null>,
   loadMore: () => void
 ) {
   useEffect(() => {
