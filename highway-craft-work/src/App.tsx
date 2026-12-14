@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { BookOpen, Bot, Car, CircleHelp, ClipboardCheck, Eye, Home, LogIn, LogOut, MapPin, MoreHorizontal, Settings2, TrafficCone, GraduationCap } from 'lucide-react';
+import { BookOpen, Bot, Car, CircleHelp, ClipboardCheck, Eye, Home, LogIn, LogOut, MapPin, MoreHorizontal, TrafficCone, GraduationCap } from 'lucide-react';
 import { PRACTICAL_SCENARIOS, type PracticalScenarioId } from './data/practicalScenarios';
 import { ImmersiveFeed, type AppSection } from './components/ImmersiveFeed';
 
@@ -11,8 +11,6 @@ const ShowMeTellMeStudio = lazy(() => import('./components/ShowMeTellMeStudio').
 const TestCentresMapStudio = lazy(() => import('./components/TestCentresMapStudio').then((m) => ({ default: m.TestCentresMapStudio })));
 const AiInstructorStudio = lazy(() => import('./components/AiInstructorStudio').then((m) => ({ default: m.AiInstructorStudio })));
 const PracticalSimulator3D = lazy(() => import('./components/PracticalSimulator3D').then((m) => ({ default: m.PracticalSimulator3D })));
-import { UkRoadSign } from './components/UkRoadSign';
-import type { ManoeuvreScoreBreakdown } from './logic/practicalEngine';
 
 type ActiveSection = AppSection;
 
